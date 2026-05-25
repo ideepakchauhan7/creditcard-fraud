@@ -1,0 +1,164 @@
+project:
+  name: credit-card-fraud-detection
+  intern_id: CITS1758
+  title: Credit Card Fraud Detection using Machine Learning
+
+paths:
+  raw_data: data/raw/creditcard.csv
+  processed_dir: data/processed
+  train_data: data/processed/train.csv
+  test_data: data/processed/test.csv
+  train_resampled: data/processed/train_resampled.csv
+  smote_train: data/processed/train_smote.csv
+  adasyn_train: data/processed/train_adasyn.csv
+  scaler: models/scaler.pkl
+  feature_columns: models/feature_columns.json
+  model_dir: models
+  reports_dir: reports
+  figures_dir: reports/figures
+  metrics: reports/model_comparison.csv
+  threshold_report: reports/thresholds.json
+  drift_report: reports/drift_report.html
+
+data:
+  target_column: Class
+  id_columns: []
+  expected_rows: 284807
+  expected_frauds: 492
+  expected_fraud_rate: 0.00172
+  pca_features:
+    - V1
+    - V2
+    - V3
+    - V4
+    - V5
+    - V6
+    - V7
+    - V8
+    - V9
+    - V10
+    - V11
+    - V12
+    - V13
+    - V14
+    - V15
+    - V16
+    - V17
+    - V18
+    - V19
+    - V20
+    - V21
+    - V22
+    - V23
+    - V24
+    - V25
+    - V26
+    - V27
+    - V28
+  numeric_features:
+    - Time
+    - Amount
+    - V1
+    - V2
+    - V3
+    - V4
+    - V5
+    - V6
+    - V7
+    - V8
+    - V9
+    - V10
+    - V11
+    - V12
+    - V13
+    - V14
+    - V15
+    - V16
+    - V17
+    - V18
+    - V19
+    - V20
+    - V21
+    - V22
+    - V23
+    - V24
+    - V25
+    - V26
+    - V27
+    - V28
+
+preprocess:
+  test_size: 0.2
+  random_state: 42
+  scaler: robust
+  add_engineered_features: true
+  resampling:
+    enabled: true
+    methods:
+      - smote
+      - adasyn
+    sampling_strategy: 0.1
+    k_neighbors: 5
+
+training:
+  cv_folds: 3
+  scoring: average_precision
+  default_resampled_source: smote
+  use_gpu_if_available: true
+  validation_size: 0.2
+  max_train_rows:
+  models:
+    logistic_regression:
+      max_iter: 1000
+      solver: liblinear
+      class_weight: balanced
+    random_forest:
+      n_estimators: 200
+      max_depth:
+      min_samples_leaf: 2
+      n_jobs: -1
+      class_weight: balanced_subsample
+    xgboost:
+      n_estimators: 300
+      max_depth: 4
+      learning_rate: 0.05
+      subsample: 0.9
+      colsample_bytree: 0.9
+      eval_metric: aucpr
+    lightgbm:
+      n_estimators: 300
+      num_leaves: 31
+      learning_rate: 0.05
+      subsample: 0.9
+      colsample_bytree: 0.9
+      class_weight: balanced
+    isolation_forest:
+      n_estimators: 300
+      contamination: auto
+      n_jobs: -1
+    autoencoder:
+      epochs: 25
+      batch_size: 256
+      encoding_dim: 14
+      validation_split: 0.1
+      learning_rate: 0.001
+
+threshold:
+  strategy: max_f1
+  min_recall: 0.75
+  default: 0.5
+
+prediction:
+  default_model: xgboost
+  threshold: 0.5
+  risk_bands:
+    low: 0.25
+    medium: 0.5
+    high: 0.75
+
+api:
+  host: 0.0.0.0
+  port: 8000
+
+dashboard:
+  port: 8501
